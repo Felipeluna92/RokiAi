@@ -14,7 +14,7 @@ export default async function SettingsPage() {
   const month = monthKey(todayInSaoPaulo())
   const [{ data: settings }, { data: templates }, { data: usage }, { data: runs }] = await Promise.all([
     supabase.from('settings').select('*').maybeSingle(),
-    supabase.from('message_templates').select('id, kind, name, body').order('kind').order('created_at'),
+    supabase.from('message_templates').select('id, kind, name, body, product').order('product').order('kind').order('created_at'),
     supabase.from('api_usage').select('requests').eq('month', month).maybeSingle(),
     supabase.from('apify_runs').select('scraped, cost_usd').gte('created_at', `${month}-01T03:00:00Z`),
   ])

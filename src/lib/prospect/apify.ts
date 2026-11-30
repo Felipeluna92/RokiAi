@@ -3,6 +3,9 @@ import { classifySite } from './site-status'
 import { normalizePhone } from './phone'
 import { potentialScore } from './score'
 import type { ProspectResult } from './places'
+import { gymScore, isChain, isPublicGym } from './gym'
+
+export type ProspectMode = 'site' | 'crm'
 
 const API = 'https://api.apify.com/v2'
 const ACTOR = 'compass~crawler-google-places'
@@ -11,7 +14,7 @@ export const APIFY_PRICE_PER_PLACE = 0.004
 
 export class ApifyError extends Error {}
 
-type Opts = { token?: string; fetchImpl?: typeof fetch }
+type Opts = { token?: string; fetchImpl?: typeof fetch; mode?: ProspectMode }
 
 type ApifyPlace = {
   title?: string
@@ -27,13 +30,19 @@ type ApifyPlace = {
   temporarilyClosed?: boolean
 }
 
-export function mapApifyPlace(p: ApifyPlace): ProspectResult | null {
+export function mapApifyPlace(p: ApifyPlace, mode: ProspectMode = 'site'): ProspectResult | null {
   if (!p.placeId || p.permanentlyClosed || p.temporarilyClosed) return null
+  if (mode === 'crm' && isPublicGym(p.title)) return null
   const phoneRaw = p.phone ?? p.phoneUnformatted ?? null
   const phone = normalizePhone(p.phoneUnformatted ?? p.phone)
   const siteStatus = classifySite(p.website)
-  const { score, tier } = potentialScore({ ratingsCount: p.reviewsCount, rating: p.totalScore, phone, siteStatus })
+  const chain = mode === 'crm' ? isChain(p.title) : undefined
+  const { score, tier } =
+    mode === 'crm'
+      ? gymScore({ ratingsCount: p.reviewsCount, rating: p.totalScore, phone, siteStatus, chain: !!chain })
+      : potentialScore({ ratingsCount: p.reviewsCount, rating: p.totalScore, phone, siteStatus })
   return {
+    ...(chain !== undefined ? { chain } : {}),
     placeId: p.placeId,
     name: p.title ?? 'Sem nome',
     address: p.address ?? '',
@@ -75,7 +84,7 @@ function httpError(status: number, action: string) {
 
 /** Inicia a busca (assíncrona). O resultado é lido depois com getApifyRun. */
 export async function startApifySearch(
-  q: { city: string; category: string; max: number },
+  q: { city: string; category?: string; terms?: string[]; max: number },
   opts: Opts = {},
 ): Promise<{ runId: string }> {
   const { token, doFetch } = setup(opts)
@@ -83,12 +92,15 @@ export async function startApifySearch(
   const city = q.city.trim()
   const location = /brasil|brazil/i.test(city) ? city : `${city}, Brasil`
   // teto de gasto por execução (mínimo exigido pela Apify: US$ 0,50)
-  const cap = Math.max(0.5, Math.ceil((max * APIFY_PRICE_PER_PLACE * 1.5 + 0.05) * 100) / 100)
+  const terms = (q.terms?.length ? q.terms : [q.category ?? '']).map((t) => t.trim()).filter(Boolean)
+  if (!terms.length) throw new ApifyError('Informe o que buscar.')
+  const raw = max * terms.length * APIFY_PRICE_PER_PLACE * 1.5 + 0.05
+  const cap = Math.max(0.5, Math.ceil(Math.round(raw * 10000) / 100) / 100)
   const url = `${API}/acts/${ACTOR}/runs?timeout=600&maxTotalChargeUsd=${cap}`
   const res = await call(doFetch, url, token, {
     method: 'POST',
     body: JSON.stringify({
-      searchStringsArray: [q.category.trim()],
+      searchStringsArray: terms,
       locationQuery: location,
       maxCrawledPlacesPerSearch: max,
       language: 'pt-BR',
@@ -121,7 +133,7 @@ export async function getApifyRun(runId: string, opts: Opts = {}): Promise<Apify
   const items = ((await itemsRes.json().catch(() => [])) ?? []) as ApifyPlace[]
   const seen = new Set<string>()
   const results = items
-    .map(mapApifyPlace)
+    .map((it) => mapApifyPlace(it, opts.mode ?? 'site'))
     .filter((r): r is ProspectResult => {
       if (!r || seen.has(r.placeId)) return false
       seen.add(r.placeId)

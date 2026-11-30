@@ -64,7 +64,10 @@ function TemplateEditor({ t }: { t: MessageTemplate }) {
   return (
     <div data-testid="template" className="space-y-2 rounded-lg border border-line p-3">
       <div className="flex items-center gap-2">
-        <Badge tone="blue">{TEMPLATE_KIND_LABEL[t.kind]}</Badge>
+        <Badge tone="blue">
+          {TEMPLATE_KIND_LABEL[t.kind]}
+          {t.product === 'crm' ? ' · CRM' : ''}
+        </Badge>
         <Input aria-label="Nome do modelo" value={name} onChange={(e) => setName(e.target.value)} className="h-8" />
         <Button
           size="icon"

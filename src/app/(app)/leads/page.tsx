@@ -31,7 +31,10 @@ function LeadRow({ lead, today }: { lead: Lead; today: string }) {
         <Link href={`/leads/${lead.id}`} className="font-medium hover:underline">
           {lead.name}
         </Link>
-        <Badge tone={STAGE_TONE[lead.stage]}>{STAGE_LABEL[lead.stage]}</Badge>
+        <div className="flex shrink-0 gap-1">
+          {lead.product === 'crm' && <Badge tone="blue">CRM</Badge>}
+          <Badge tone={STAGE_TONE[lead.stage]}>{STAGE_LABEL[lead.stage]}</Badge>
+        </div>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <Stars rating={lead.rating} count={lead.ratings_count} />
@@ -58,6 +61,7 @@ export default async function LeadsPage({ searchParams }: PageProps<'/leads'>) {
   const stage = (typeof sp.stage === 'string' && (STAGES as string[]).includes(sp.stage) ? sp.stage : null) as Stage | null
   const q = typeof sp.q === 'string' ? sp.q.trim().toLowerCase() : ''
   const sort: LeadSort = sp.sort === 'estrelas' || sp.sort === 'recentes' ? sp.sort : 'prioridade'
+  const product = sp.produto === 'crm' || sp.produto === 'site' ? sp.produto : null
   const { supabase } = await requireUser()
   const all = await fetchAllPages<Lead>((from, to) =>
     supabase.from('leads').select('*').order('updated_at', { ascending: false }).order('id').range(from, to),
@@ -66,7 +70,7 @@ export default async function LeadsPage({ searchParams }: PageProps<'/leads'>) {
 
   const matches = (l: Lead) =>
     !q || [l.name, l.city, l.category, l.phone].some((v) => v?.toLowerCase().includes(q))
-  const filtered = sortLeads(all.filter(matches), sort)
+  const filtered = sortLeads(all.filter((l) => matches(l) && (!product || l.product === product)), sort)
   const forToday = all
     .filter((l) => l.next_contact_at && l.next_contact_at <= today && !['fechado', 'perdido'].includes(l.stage))
     .sort((a, b) => a.next_contact_at!.localeCompare(b.next_contact_at!))
@@ -78,6 +82,7 @@ export default async function LeadsPage({ searchParams }: PageProps<'/leads'>) {
     if (s) params.set('stage', s)
     if (q) params.set('q', q)
     if (sort !== 'prioridade') params.set('sort', sort)
+    if (product) params.set('produto', product)
     return (
       <Link
         key={s ?? 'todos'}
@@ -98,7 +103,7 @@ export default async function LeadsPage({ searchParams }: PageProps<'/leads'>) {
         title="Leads"
         subtitle={`${all.length} no funil`}
         actions={
-          <Link href="/leads/novo" className={buttonClass('default', 'default')}>
+          <Link href={product === 'crm' ? '/leads/novo?produto=crm' : '/leads/novo'} className={buttonClass('default', 'default')}>
             <Plus className="h-4 w-4" /> Novo lead
           </Link>
         }
@@ -115,12 +120,40 @@ export default async function LeadsPage({ searchParams }: PageProps<'/leads'>) {
         </section>
       )}
 
-      <div className="mb-3 flex justify-end">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <nav aria-label="Filtrar por produto" className="flex gap-2">
+          {(
+            [
+              [null, 'Todos'],
+              ['site', 'Sites'],
+              ['crm', 'CRM'],
+            ] as const
+          ).map(([key, label]) => {
+            const params = new URLSearchParams()
+            if (key) params.set('produto', key)
+            if (q) params.set('q', q)
+            if (sort !== 'prioridade') params.set('sort', sort)
+            return (
+              <Link
+                key={label}
+                href={`/leads${params.size ? `?${params}` : ''}`}
+                aria-current={product === key ? 'page' : undefined}
+                className={cn(
+                  'rounded-full border px-3 py-1 text-sm font-medium',
+                  product === key ? 'border-roki bg-roki-soft text-roki' : 'border-line text-ink-muted hover:border-roki hover:text-roki',
+                )}
+              >
+                {label}
+              </Link>
+            )
+          })}
+        </nav>
         <SortSelect value={sort} />
       </div>
       <form className="mb-3">
         {stage && <input type="hidden" name="stage" value={stage} />}
         {sort !== 'prioridade' && <input type="hidden" name="sort" value={sort} />}
+        {product && <input type="hidden" name="produto" value={product} />}
         <Input name="q" defaultValue={q} placeholder="Buscar por nome, cidade, categoria ou telefone" aria-label="Buscar leads" />
       </form>
 

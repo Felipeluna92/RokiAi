@@ -21,6 +21,7 @@ export type Lead = {
   city: string | null
   category: string | null
   source: 'google' | 'manual'
+  product: 'site' | 'crm'
   stage: Stage
   next_contact_at: string | null
   lost_reason: string | null
@@ -40,7 +41,7 @@ export type LeadEvent = {
   created_at: string
 }
 
-export type MessageTemplate = { id: string; kind: TemplateKind; name: string; body: string }
+export type MessageTemplate = { id: string; kind: TemplateKind; name: string; body: string; product?: 'site' | 'crm' }
 
 export type Client = {
   id: string

@@ -16,6 +16,8 @@ export type ProspectResult = {
   mapsUrl: string
   score: number
   tier: Tier
+  /** rede/franquia (só no modo CRM de academias) */
+  chain?: boolean
 }
 
 type GooglePlace = {

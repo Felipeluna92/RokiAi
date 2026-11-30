@@ -2,14 +2,21 @@
 import { useActionState } from 'react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
-import { Input, Label, Textarea } from '@/components/ui/input'
+import { Input, Label, Select, Textarea } from '@/components/ui/input'
 import { CATEGORIES } from '@/lib/prospect/categories'
 import { createLeadAction } from '../actions'
 
-export function NewLeadForm() {
+export function NewLeadForm({ product = 'site' }: { product?: 'site' | 'crm' }) {
   const [state, action, pending] = useActionState(createLeadAction, undefined)
   return (
     <form action={action} className="space-y-4">
+      <div>
+        <Label htmlFor="product">Produto</Label>
+        <Select id="product" name="product" defaultValue={product}>
+          <option value="site">Site</option>
+          <option value="crm">CRM para academia</option>
+        </Select>
+      </div>
       <div>
         <Label htmlFor="name">Nome da empresa</Label>
         <Input id="name" name="name" required />

@@ -132,3 +132,44 @@ describe('getApifyRun', () => {
     expect(r).toEqual({ status: 'failed', error: 'A busca na Apify não terminou (status: ' + s + ').' })
   })
 })
+
+describe('modo CRM (academias)', () => {
+  it('busca vários tipos de uma vez e ajusta o teto de custo', async () => {
+    const { fn, calls } = fakeFetch([{ status: 201, body: { data: { id: 'R' } } }])
+    await startApifySearch({ city: 'Piracicaba, SP', terms: ['academia', 'crossfit'], max: 100 }, { token: 'T', fetchImpl: fn })
+    const body = JSON.parse(String(calls[0].init!.body))
+    expect(body.searchStringsArray).toEqual(['academia', 'crossfit'])
+    expect(body.maxCrawledPlacesPerSearch).toBe(100)
+    expect(Number(new URL(calls[0].url).searchParams.get('maxTotalChargeUsd'))).toBeCloseTo(1.25, 2) // 200 × 0,004 × 1,5 + 0,05
+  })
+  it('pontua com a nota de academia e marca redes', async () => {
+    const { fn } = fakeFetch([
+      { status: 200, body: { data: { status: 'SUCCEEDED', defaultDatasetId: 'D' } } },
+      {
+        status: 200,
+        body: [
+          item({ placeId: 'rede', title: 'Smart Fit - Centro', reviewsCount: 2000, totalScore: 4.5 }),
+          item({ placeId: 'bairro', title: 'Academia Corpo em Forma', reviewsCount: 150, totalScore: 4.8, website: 'https://academiacorpo.com.br' }),
+        ],
+      },
+    ])
+    const r = await getApifyRun('R', { token: 'T', fetchImpl: fn, mode: 'crm' })
+    if (r.status !== 'succeeded') throw new Error()
+    expect(r.results.map((x) => [x.placeId, x.score, x.chain])).toEqual([
+      ['bairro', 100, false],
+      ['rede', 20, true],
+    ])
+  })
+})
+
+describe('modo CRM ignora academias públicas', () => {
+  it('não lista academia ao ar livre', async () => {
+    const { fn } = fakeFetch([
+      { status: 200, body: { data: { status: 'SUCCEEDED', defaultDatasetId: 'D' } } },
+      { status: 200, body: [item({ placeId: 'p', title: 'Academia ao Ar Livre Paulim' }), item({ placeId: 'b', title: 'Musclefit Academia' })] },
+    ])
+    const r = await getApifyRun('R', { token: 'T', fetchImpl: fn, mode: 'crm' })
+    if (r.status !== 'succeeded') throw new Error()
+    expect(r.results.map((x) => x.placeId)).toEqual(['b'])
+  })
+})

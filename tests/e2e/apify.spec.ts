@@ -26,3 +26,17 @@ test('busca real na Apify mostra progresso e resultados', async ({ page }) => {
   await expect(page.getByText(/Apify neste mês/)).toBeVisible()
   await expect(page.getByTestId('apify-usage')).toContainText('1 busca')
 })
+
+test('busca real de academias (CRM) na Apify', async ({ page }) => {
+  await login(page)
+  await page.goto('/prospectar?modo=crm')
+  await page.getByLabel('Cidade').fill('Piracicaba, SP')
+  await page.getByLabel('CrossFit').uncheck()
+  await page.getByLabel('Quantidade').fill('3')
+  await page.getByRole('button', { name: 'Buscar' }).click()
+  await expect(page.getByText(/Buscando na Apify/)).toBeVisible()
+  await page.getByLabel('Mostrar redes e franquias').check()
+  await expect(page.getByTestId('prospect-card').first()).toBeVisible({ timeout: 240_000 })
+  const texts = await page.getByTestId('prospect-card').allInnerTexts()
+  console.log('ACADEMIAS:\n' + texts.map((t) => t.split('\n').slice(0, 3).join(' | ')).join('\n'))
+})

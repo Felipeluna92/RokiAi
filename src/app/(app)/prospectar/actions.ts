@@ -2,7 +2,8 @@
 import { requireUser } from '@/lib/auth'
 import { monthKey, todayInSaoPaulo } from '@/lib/format'
 import { PlacesError, searchPlaces, type ProspectResult } from '@/lib/prospect/places'
-import { APIFY_MAX_PLACES, ApifyError, abortApifyRun, getApifyRun, startApifySearch } from '@/lib/prospect/apify'
+import { APIFY_MAX_PLACES, ApifyError, abortApifyRun, getApifyRun, startApifySearch, type ProspectMode } from '@/lib/prospect/apify'
+import { GYM_TYPES } from '@/lib/prospect/gym'
 import type { Stage } from '@/lib/billing/metrics'
 
 export type SearchResponse =
@@ -19,18 +20,34 @@ export async function currentProvider(): Promise<Provider> {
   return 'none'
 }
 
-export async function searchAction(city: string, category: string, pageToken?: string, max = 50): Promise<SearchResponse> {
+export async function searchAction(
+  city: string,
+  category: string,
+  pageToken?: string,
+  max = 50,
+  mode: ProspectMode = 'site',
+  gymTypes: string[] = [],
+): Promise<SearchResponse> {
   const { supabase } = await requireUser()
   const c = city.trim()
-  const cat = category.trim()
-  if (!c || !cat) return { ok: false, error: 'Informe a cidade e a categoria.' }
+  const terms = mode === 'crm' ? GYM_TYPES.filter((g) => gymTypes.includes(g.key)).map((g) => g.term) : []
+  const cat = mode === 'crm' ? 'Academias' : category.trim()
+  if (!c) return { ok: false, error: 'Informe a cidade.' }
+  if (mode === 'crm' && !terms.length) return { ok: false, error: 'Escolha pelo menos um tipo de academia.' }
+  if (mode === 'site' && !cat) return { ok: false, error: 'Informe a cidade e a categoria.' }
+  const provider = await currentProvider()
+  if (mode === 'crm' && provider !== 'apify') return { ok: false, error: 'A busca de academias usa a Apify. Cadastre APIFY_TOKEN na Vercel.' }
 
-  if ((await currentProvider()) === 'apify') {
+  if (provider === 'apify') {
     try {
-      const { runId } = await startApifySearch({ city: c, category: cat, max })
-      const { error } = await supabase
-        .from('apify_runs')
-        .insert({ run_id: runId, city: c, category: cat, max_places: Math.min(APIFY_MAX_PLACES, Math.max(1, Math.floor(max))) })
+      const { runId } = await startApifySearch(mode === 'crm' ? { city: c, terms, max } : { city: c, category: cat, max })
+      const { error } = await supabase.from('apify_runs').insert({
+        run_id: runId,
+        city: c,
+        category: cat,
+        product: mode,
+        max_places: Math.min(APIFY_MAX_PLACES, Math.max(1, Math.floor(max))),
+      })
       if (error) {
         await abortApifyRun(runId).catch(() => {})
         return { ok: false, error: 'Não foi possível registrar a busca.' }
@@ -116,7 +133,7 @@ export async function refreshLeadStatsAction(items: Stats[]) {
   )
 }
 
-export async function saveLeadsAction(items: SaveItem[], city: string, category: string): Promise<{ saved: number }> {
+export async function saveLeadsAction(items: SaveItem[], city: string, category: string, product: ProspectMode = 'site'): Promise<{ saved: number }> {
   const { supabase } = await requireUser()
   if (!items.length) return { saved: 0 }
   const rows = items.map((i) => ({
@@ -125,8 +142,9 @@ export async function saveLeadsAction(items: SaveItem[], city: string, category:
     phone: i.phone?.digits ?? null,
     phone_is_mobile: i.phone?.isMobile ?? false,
     city: city.trim() || null,
-    category: category.trim() || null,
+    category: product === 'crm' ? 'Academia' : category.trim() || null,
     source: 'google' as const,
+    product: product === 'crm' ? 'crm' : 'site',
     ...cleanStats(i),
   }))
   const { data, error } = await supabase
@@ -148,7 +166,7 @@ export async function ignorePlaceAction(placeId: string, ignore: boolean) {
 
 export type PollResponse =
   | { status: 'running'; startedAt: string }
-  | { status: 'succeeded'; results: ProspectResult[]; city: string; category: string; scraped: number; costUsd: number | null }
+  | { status: 'succeeded'; results: ProspectResult[]; city: string; category: string; scraped: number; costUsd: number | null; product: ProspectMode }
   | { status: 'failed'; error: string }
 
 /** Consulta uma busca da Apify do próprio usuário (RLS garante a posse). */
@@ -158,7 +176,7 @@ export async function pollApifyAction(runId: string): Promise<PollResponse> {
   if (!run) return { status: 'failed', error: 'Busca não encontrada.' }
   if (run.status === 'aborted') return { status: 'failed', error: 'Busca cancelada.' }
   try {
-    const state = await getApifyRun(runId)
+    const state = await getApifyRun(runId, { mode: run.product === 'crm' ? 'crm' : 'site' })
     if (state.status === 'running') return { status: 'running', startedAt: run.created_at }
     if (state.status === 'failed') {
       if (run.status === 'running')
@@ -170,7 +188,15 @@ export async function pollApifyAction(runId: string): Promise<PollResponse> {
         .from('apify_runs')
         .update({ status: 'succeeded', scraped: state.scraped, cost_usd: state.costUsd, finished_at: new Date().toISOString() })
         .eq('run_id', runId)
-    return { status: 'succeeded', results: state.results, city: run.city, category: run.category, scraped: state.scraped, costUsd: state.costUsd }
+    return {
+      status: 'succeeded',
+      results: state.results,
+      city: run.city,
+      category: run.category,
+      scraped: state.scraped,
+      costUsd: state.costUsd,
+      product: run.product === 'crm' ? 'crm' : 'site',
+    }
   } catch (e) {
     if (e instanceof ApifyError) return { status: 'failed', error: e.message }
     throw e

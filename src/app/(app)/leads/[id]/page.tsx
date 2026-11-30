@@ -15,7 +15,7 @@ export default async function LeadPage({ params }: PageProps<'/leads/[id]'>) {
   const [{ data: lead }, { data: events }, { data: templates }, { data: client }] = await Promise.all([
     supabase.from('leads').select('*').eq('id', id).maybeSingle(),
     supabase.from('lead_events').select('*').eq('lead_id', id).order('created_at', { ascending: false }),
-    supabase.from('message_templates').select('id, kind, name, body').in('kind', ['approach', 'followup']).order('kind'),
+    supabase.from('message_templates').select('id, kind, name, body, product').in('kind', ['approach', 'followup']).order('kind'),
     supabase.from('clients').select('id').eq('lead_id', id).maybeSingle(),
   ])
   if (!lead) notFound()
@@ -29,7 +29,7 @@ export default async function LeadPage({ params }: PageProps<'/leads/[id]'>) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="font-display text-[30px] leading-9 font-normal text-ink sm:text-4xl sm:leading-[42px]">{l.name}</h1>
-          <p className="text-sm text-ink-muted">{[l.category, l.city].filter(Boolean).join(' · ')}</p>
+          <p className="text-sm text-ink-muted">{[l.product === 'crm' ? 'Lead de CRM' : null, l.category, l.city].filter(Boolean).join(' · ')}</p>
         </div>
         <StageSelect key={l.stage} id={l.id} stage={l.stage} />
       </div>
@@ -50,7 +50,7 @@ export default async function LeadPage({ params }: PageProps<'/leads/[id]'>) {
             )}
             <LeadActions
               lead={{ id: l.id, phone: l.phone, name: l.name, city: l.city, category: l.category, rating: l.rating, ratings_count: l.ratings_count }}
-              templates={(templates ?? []) as MessageTemplate[]}
+              templates={((templates ?? []) as MessageTemplate[]).filter((t) => (t.product ?? 'site') === l.product)}
             />
             <div className="flex flex-wrap gap-3 text-sm">
               {l.google_place_id && (

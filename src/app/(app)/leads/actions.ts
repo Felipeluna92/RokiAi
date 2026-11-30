@@ -33,6 +33,7 @@ export async function createLeadAction(_prev: CreateLeadState, form: FormData): 
       city: String(form.get('city') ?? '').trim() || null,
       category: String(form.get('category') ?? '').trim() || null,
       source: 'manual',
+      product: form.get('product') === 'crm' ? 'crm' : 'site',
     })
     .select('id')
     .single()

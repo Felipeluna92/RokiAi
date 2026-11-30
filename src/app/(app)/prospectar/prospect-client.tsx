@@ -8,6 +8,7 @@ import { Input, Label } from '@/components/ui/input'
 import { Badge, type Tone } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { CATEGORIES } from '@/lib/prospect/categories'
+import { GYM_TYPES } from '@/lib/prospect/gym'
 import { STAGE_LABEL } from '@/lib/billing/metrics'
 import type { ProspectResult } from '@/lib/prospect/places'
 import type { SiteStatus } from '@/lib/prospect/site-status'
@@ -37,7 +38,7 @@ const TIER_LABEL: Record<Tier, [string, Tone]> = {
   baixo: ['Potencial baixo', 'gray'],
 }
 
-const SESSION_KEY = 'rokiai:prospect'
+const SESSION_KEYS = { site: 'rokiai:prospect', crm: 'rokiai:prospect:crm' } as const
 const CITY_KEY = 'rokiai:city'
 
 function formatPhone(digits: string) {
@@ -46,6 +47,7 @@ function formatPhone(digits: string) {
 }
 
 export function ProspectClient({
+  mode,
   provider,
   initialUsage,
   alertAt,
@@ -54,6 +56,7 @@ export function ProspectClient({
   apifyAlertUsd,
   runningRunId,
 }: {
+  mode: 'site' | 'crm'
   provider: Provider
   initialUsage: number
   alertAt: number
@@ -62,6 +65,9 @@ export function ProspectClient({
   apifyAlertUsd: number
   runningRunId: string | null
 }) {
+  const SESSION_KEY = SESSION_KEYS[mode]
+  const [gymTypes, setGymTypes] = useState<string[]>(['academia', 'crossfit'])
+  const [showChains, setShowChains] = useState(false)
   const [max, setMax] = useState('50')
   const [pendingRun, setPendingRun] = useState<string | null>(runningRunId)
   const [startedAt, setStartedAt] = useState<number>(() => Date.now())
@@ -96,7 +102,7 @@ export function ProspectClient({
       }
     } catch {}
     /* eslint-enable react-hooks/set-state-in-effect */
-  }, [])
+  }, [SESSION_KEY])
 
   function persist(s: Stored) {
     setData(s)
@@ -146,7 +152,7 @@ export function ProspectClient({
       clearInterval(tick)
       if (timer) clearTimeout(timer)
     }
-  }, [pendingRun, startedAt])
+  }, [pendingRun, startedAt, SESSION_KEY])
 
   async function onCancel() {
     if (!pendingRun) return
@@ -161,7 +167,7 @@ export function ProspectClient({
     setError(null)
     setSelected(new Set())
     startTransition(async () => {
-      const r = await searchAction(city, category, undefined, Number(max) || 50)
+      const r = await searchAction(city, category, undefined, Number(max) || 50, mode, gymTypes)
       if ('usage' in r && r.usage !== undefined) setUsage(r.usage)
       if (!r.ok) {
         setError(r.error)
@@ -207,6 +213,7 @@ export function ProspectClient({
       items.map((i) => ({ placeId: i.placeId, name: i.name, phone: i.phone, rating: i.rating, ratingsCount: i.ratingsCount, score: i.score })),
       data.city,
       data.category,
+      mode,
     )
     toast.success(saved === 1 ? '1 lead salvo' : `${saved} leads salvos`)
     setSelected(new Set())
@@ -221,11 +228,12 @@ export function ProspectClient({
   const visible = useMemo(() => {
     if (!data) return []
     return data.results.filter((r) => {
-      if (!showAll && r.siteStatus === 'has_site') return false
+      if (mode === 'site' && !showAll && r.siteStatus === 'has_site') return false
+      if (mode === 'crm' && !showChains && r.chain) return false
       if (!showIgnored && marks[r.placeId]?.kind === 'ignorado') return false
       return true
     })
-  }, [data, marks, showAll, showIgnored])
+  }, [data, marks, showAll, showIgnored, showChains, mode])
 
   const hidden = (data?.results.length ?? 0) - visible.length
   const selectable = visible.filter((r) => !marks[r.placeId])
@@ -255,6 +263,23 @@ export function ProspectClient({
             <Label htmlFor="city">Cidade</Label>
             <Input id="city" value={city} onChange={(e) => setCity(e.target.value)} placeholder="Ex.: Campinas, SP" required />
           </div>
+          {mode === 'crm' ? (
+            <fieldset className="sm:col-span-1">
+              <legend className="mb-1 text-sm font-medium text-ink">Tipos</legend>
+              <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm">
+                {GYM_TYPES.map((g) => (
+                  <label key={g.key} className="flex items-center gap-1.5">
+                    <input
+                      type="checkbox"
+                      checked={gymTypes.includes(g.key)}
+                      onChange={(e) => setGymTypes(e.target.checked ? [...gymTypes, g.key] : gymTypes.filter((x) => x !== g.key))}
+                    />
+                    {g.label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          ) : (
           <div>
             <Label htmlFor="category">Categoria</Label>
             <Input id="category" list="categories" value={category} onChange={(e) => setCategory(e.target.value)} placeholder="Ex.: Barbearia" required />
@@ -264,7 +289,8 @@ export function ProspectClient({
               ))}
             </datalist>
           </div>
-          {provider === 'apify' && (
+          )}
+          {(provider === 'apify' || mode === 'crm') && (
             <div>
               <Label htmlFor="max">Quantidade</Label>
               <Input id="max" type="number" min={1} max={500} value={max} onChange={(e) => setMax(e.target.value)} required />
@@ -276,7 +302,7 @@ export function ProspectClient({
         </form>
         <p className="mt-2 text-xs text-ink-muted">
           {provider === 'apify'
-            ? `Fonte: Apify · ≈ US$ ${((Number(max) || 0) * 0.004).toFixed(2)} por esta busca · gasto no mês: US$ ${apifyCost.toFixed(2)}`
+            ? `Fonte: Apify · ≈ US$ ${((Number(max) || 0) * (mode === 'crm' ? Math.max(1, gymTypes.length) : 1) * 0.004).toFixed(2)} por esta busca · gasto no mês: US$ ${apifyCost.toFixed(2)}`
             : provider === 'google'
               ? `Fonte: Google Places · buscas no Google este mês: ${usage}`
               : 'Nenhuma fonte configurada: cadastre APIFY_TOKEN (ou GOOGLE_PLACES_API_KEY) na Vercel.'}
@@ -310,9 +336,15 @@ export function ProspectClient({
               {hidden > 0 && <> · {hidden} ocultos</>}
             </p>
             <div className="flex flex-wrap gap-3">
-              <label className="flex items-center gap-1.5">
-                <input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} /> Mostrar quem tem site
-              </label>
+              {mode === 'site' ? (
+                <label className="flex items-center gap-1.5">
+                  <input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} /> Mostrar quem tem site
+                </label>
+              ) : (
+                <label className="flex items-center gap-1.5">
+                  <input type="checkbox" checked={showChains} onChange={(e) => setShowChains(e.target.checked)} /> Mostrar redes e franquias
+                </label>
+              )}
               <label className="flex items-center gap-1.5">
                 <input type="checkbox" checked={showIgnored} onChange={(e) => setShowIgnored(e.target.checked)} /> Mostrar ignorados
               </label>
@@ -383,6 +415,7 @@ export function ProspectClient({
                       ) : (
                         <Badge>sem telefone</Badge>
                       )}
+                      {r.chain && <Badge tone="red">Rede</Badge>}
                       {mark?.kind === 'lead' && <Badge tone="violet">Lead · {STAGE_LABEL[mark.stage!]}</Badge>}
                       {mark?.kind === 'cliente' && <Badge tone="violet">Cliente</Badge>}
                       {mark?.kind === 'ignorado' && <Badge>Ignorado</Badge>}
