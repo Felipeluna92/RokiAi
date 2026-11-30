@@ -62,7 +62,7 @@ function TemplateEditor({ t }: { t: MessageTemplate }) {
   const [body, setBody] = useState(t.body)
   const [pending, start] = useTransition()
   return (
-    <div data-testid="template" className="space-y-2 rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
+    <div data-testid="template" className="space-y-2 rounded-lg border border-line p-3">
       <div className="flex items-center gap-2">
         <Badge tone="blue">{TEMPLATE_KIND_LABEL[t.kind]}</Badge>
         <Input aria-label="Nome do modelo" value={name} onChange={(e) => setName(e.target.value)} className="h-8" />
@@ -156,7 +156,7 @@ export function PasswordForm() {
         Trocar senha
       </Button>
       {state?.error && (
-        <p role="alert" className="text-sm text-red-600 sm:col-span-3">
+        <p role="alert" className="text-sm text-danger sm:col-span-3">
           {state.error}
         </p>
       )}

@@ -1,44 +1,116 @@
 @import "tailwindcss";
 
+/* Identidade Roki Sites — tokens do design system "Roki Sites" */
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("/fonts/InstrumentSerif-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("/fonts/InstrumentSerif-Italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("/fonts/InstrumentSans-Variable.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
-  --background: #f4f4f5;
-  --foreground: #18181b;
+  color-scheme: light;
+  --surface: #f6f9fd;
+  --surface-raised: #ffffff;
+  --line: #dde6f1;
+  --ink: #0e2240;
+  --ink-muted: #4e6180;
+  --roki: #1e5bc6;
+  --roki-hover: #174aa6;
+  --roki-soft: #e7f0fc;
+  --on-roki: #ffffff;
+  --sky: #a9cbf5;
+  --sky-soft: #eaf3fe;
+  --success: #17794a;
+  --success-soft: #e3f5ec;
+  --warning: #94570a;
+  --warning-soft: #fdf1dc;
+  --danger: #b42318;
+  --danger-soft: #fdecea;
+  --focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px #1e5bc6;
+  /* gráficos (validados para daltonismo) */
+  --series-1: #1e5bc6;
+  --series-2: #f47230;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface: #0a1424;
+    --surface-raised: #101d33;
+    --line: #22365a;
+    --ink: #eaf1fb;
+    --ink-muted: #9db1cc;
+    --roki: #7daeff;
+    --roki-hover: #a3c6ff;
+    --roki-soft: #14305a;
+    --on-roki: #0a1424;
+    --sky: #2e5a9c;
+    --sky-soft: #132a4d;
+    --success: #6bd6a1;
+    --success-soft: #0f3324;
+    --warning: #f2b65a;
+    --warning-soft: #3a2808;
+    --danger: #ff8a7a;
+    --danger-soft: #3d1410;
+    --focus-ring: 0 0 0 2px #0a1424, 0 0 0 4px #7daeff;
+    --series-1: #338ced;
+    --series-2: #e76624;
+  }
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #09090b;
-    --foreground: #f4f4f5;
-  }
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-roki: var(--roki);
+  --color-roki-hover: var(--roki-hover);
+  --color-roki-soft: var(--roki-soft);
+  --color-on-roki: var(--on-roki);
+  --color-sky: var(--sky);
+  --color-sky-soft: var(--sky-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --font-display: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-sans);
 }
 
-/* Tokens de gráficos (paleta de referência validada; escuro com degraus próprios) */
-:root {
-  --series-1: #257de0;
-  --series-2: #f47230;
-  --viz-surface: #ffffff;
-  --viz-grid: #ececec;
-  --viz-axis: #737373;
-  --viz-hover: rgba(0, 0, 0, 0.04);
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --series-1: #338ced;
-    --series-2: #e76624;
-    --viz-surface: #18181b;
-    --viz-grid: #2a2a2e;
-    --viz-axis: #a1a1aa;
-    --viz-hover: rgba(255, 255, 255, 0.06);
-  }
+
+/* números de painel */
+.tabular {
+  font-variant-numeric: tabular-nums;
 }

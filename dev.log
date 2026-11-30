@@ -1,25 +1,56 @@
-(node:1106) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(node:1148) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
 (Use `node --trace-warnings ...` to show where the warning was created)
 
 > rokiai@0.1.0 dev
 > next dev
 
-(node:1119) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(node:1161) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:1130) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(node:1172) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
 (Use `node --trace-warnings ...` to show where the warning was created)
 ▲ Next.js 16.4.6 (Turbopack)
 - Local:         http://localhost:3000
 - Network:       http://192.0.2.2:3000
 - Environments: .env.local
-✓ Ready in 297ms
-✓ Running next.config.ts took 30ms
+✓ Ready in 295ms
+✓ Running next.config.ts took 31ms
 
-(node:1230) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(node:1273) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
 (Use `node --trace-warnings ...` to show where the warning was created)
- GET /login 200 in 864ms (next.js: 583ms, proxy.ts: 99ms, application-code: 182ms)
- GET / 200 in 2.1s (next.js: 93ms, proxy.ts: 70ms, application-code: 1894ms)
- POST /login 200 in 3.1s (next.js: 6ms, proxy.ts: 8ms, application-code: 3.0s)
-  └─ ƒ signIn(undefined, {}) in 928ms src/app/login/actions.ts
- GET /sites 200 in 1748ms (next.js: 570ms, proxy.ts: 7ms, application-code: 1170ms)
+ GET /login 200 in 844ms (next.js: 504ms, proxy.ts: 114ms, application-code: 225ms)
+ GET /login 200 in 59ms (next.js: 11ms, proxy.ts: 8ms, application-code: 41ms)
+ GET /login 200 in 55ms (next.js: 6ms, proxy.ts: 7ms, application-code: 42ms)
+ GET /login 200 in 45ms (next.js: 5ms, proxy.ts: 4ms, application-code: 36ms)
+ GET / 200 in 1944ms (next.js: 84ms, proxy.ts: 63ms, application-code: 1797ms)
+ POST /login 200 in 2.6s (next.js: 3ms, proxy.ts: 6ms, application-code: 2.6s)
+  └─ ƒ signIn(undefined, {}) in 594ms src/app/login/actions.ts
+ GET / 200 in 1313ms (next.js: 27ms, proxy.ts: 5ms, application-code: 1281ms)
+ GET /login 200 in 31ms (next.js: 4ms, proxy.ts: 3ms, application-code: 23ms)
+ GET /login 200 in 42ms (next.js: 5ms, proxy.ts: 8ms, application-code: 29ms)
+ GET /login 200 in 43ms (next.js: 9ms, proxy.ts: 5ms, application-code: 29ms)
+ GET /login 200 in 52ms (next.js: 7ms, proxy.ts: 5ms, application-code: 40ms)
+ GET / 200 in 1159ms (next.js: 3ms, proxy.ts: 6ms, application-code: 1150ms)
+ POST /login 200 in 1654ms (next.js: 5ms, proxy.ts: 4ms, application-code: 1646ms)
+  └─ ƒ signIn(undefined, {}) in 474ms src/app/login/actions.ts
+ GET / 200 in 1114ms (next.js: 3ms, proxy.ts: 9ms, application-code: 1102ms)
+ GET /login 200 in 39ms (next.js: 9ms, proxy.ts: 3ms, application-code: 27ms)
+ GET /login 200 in 94ms (next.js: 43ms, proxy.ts: 11ms, application-code: 41ms)
+ GET /login 200 in 38ms (next.js: 5ms, proxy.ts: 6ms, application-code: 27ms)
+ GET /login 200 in 27ms (next.js: 4ms, proxy.ts: 3ms, application-code: 20ms)
+ GET /login 200 in 59ms (next.js: 23ms, proxy.ts: 6ms, application-code: 31ms)
+ GET /login 200 in 38ms (next.js: 4ms, proxy.ts: 4ms, application-code: 30ms)
+ GET /login 200 in 41ms (next.js: 4ms, proxy.ts: 4ms, application-code: 33ms)
+ GET /login 200 in 64ms (next.js: 10ms, proxy.ts: 4ms, application-code: 51ms)
+ GET / 200 in 1883ms (next.js: 44ms, proxy.ts: 6ms, application-code: 1834ms)
+ POST /login 200 in 2.7s (next.js: 4ms, proxy.ts: 5ms, application-code: 2.7s)
+  └─ ƒ signIn(undefined, {}) in 814ms src/app/login/actions.ts
+ GET / 200 in 1054ms (next.js: 3ms, proxy.ts: 7ms, application-code: 1043ms)
+ GET /login 200 in 51ms (next.js: 5ms, proxy.ts: 4ms, application-code: 42ms)
+ GET /login 200 in 43ms (next.js: 4ms, proxy.ts: 3ms, application-code: 36ms)
+ GET /login 200 in 53ms (next.js: 7ms, proxy.ts: 4ms, application-code: 41ms)
+ GET /login 200 in 38ms (next.js: 7ms, proxy.ts: 4ms, application-code: 27ms)
+ GET / 200 in 886ms (next.js: 4ms, proxy.ts: 4ms, application-code: 878ms)
+ POST /login 200 in 1214ms (next.js: 5ms, proxy.ts: 5ms, application-code: 1204ms)
+  └─ ƒ signIn(undefined, {}) in 303ms src/app/login/actions.ts
+ GET /cobrancas?tab=todas 200 in 1387ms (next.js: 478ms, proxy.ts: 4ms, application-code: 905ms)
 [?25h

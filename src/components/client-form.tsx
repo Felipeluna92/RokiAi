@@ -110,7 +110,7 @@ export function ClientForm({
           <Label htmlFor="start_date">Início da mensalidade</Label>
           <Input id="start_date" name="start_date" type="date" value={start} onChange={(e) => setStart(e.target.value)} />
         </div>
-        {mode === 'edit' && <p className="text-xs text-zinc-500 sm:col-span-3">Mudanças valem para as próximas cobranças; as já geradas não mudam.</p>}
+        {mode === 'edit' && <p className="text-xs text-ink-muted sm:col-span-3">Mudanças valem para as próximas cobranças; as já geradas não mudam.</p>}
       </fieldset>
 
       <div>
@@ -119,12 +119,12 @@ export function ClientForm({
       </div>
 
       {pastCount > 0 && (
-        <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+        <p className="rounded-lg bg-warning-soft p-3 text-sm text-warning">
           Serão criadas {pastCount} mensalidades passadas (início antes de hoje). Elas aparecerão como atrasadas até você marcar como pagas.
         </p>
       )}
       {state?.error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-danger">
           {state.error}
         </p>
       )}

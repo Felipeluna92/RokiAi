@@ -18,7 +18,8 @@ import { fetchAllPages } from '@/lib/paginate'
 
 export const metadata = { title: 'Leads · RokiAi' }
 
-const STAGE_TONE = { novo: 'blue', contatado: 'yellow', proposta: 'violet', fechado: 'green', perdido: 'gray' } as const
+// selos do funil conforme o design system Roki Sites
+const STAGE_TONE = { novo: 'blue', contatado: 'violet', proposta: 'yellow', fechado: 'green', perdido: 'gray' } as const
 const TIER_TONE = { alto: 'green', medio: 'yellow', baixo: 'gray' } as const
 
 
@@ -40,11 +41,11 @@ function LeadRow({ lead, today }: { lead: Lead; today: string }) {
           </Badge>
         )}
       </div>
-      <p className="text-xs text-zinc-500">
+      <p className="text-xs text-ink-muted">
         {[lead.category, lead.city, formatPhoneDigits(lead.phone)].filter(Boolean).join(' · ')}
       </p>
       {lead.next_contact_at && (
-        <p className={cn('flex items-center gap-1 text-xs', late ? 'font-medium text-red-600' : 'text-zinc-500')}>
+        <p className={cn('flex items-center gap-1 text-xs', late ? 'font-medium text-danger' : 'text-ink-muted')}>
           <CalendarClock className="h-3.5 w-3.5" /> Próximo contato: {formatDate(lead.next_contact_at)}
         </p>
       )}
@@ -83,7 +84,7 @@ export default async function LeadsPage({ searchParams }: PageProps<'/leads'>) {
         href={`/leads${params.size ? `?${params}` : ''}`}
         className={cn(
           'shrink-0 rounded-full border px-3 py-1 text-sm',
-          stage === s ? 'border-zinc-900 bg-zinc-900 text-white dark:border-white dark:bg-white dark:text-zinc-900' : 'border-zinc-300 dark:border-zinc-700',
+          stage === s ? 'border-roki bg-roki text-on-roki' : 'border-line',
         )}
       >
         {label} <span className="opacity-70">{n}</span>
@@ -105,7 +106,7 @@ export default async function LeadsPage({ searchParams }: PageProps<'/leads'>) {
 
       {forToday.length > 0 && (
         <section aria-label="Para hoje" className="mb-5">
-          <h2 className="mb-2 text-sm font-semibold text-red-600">Para hoje ({forToday.length})</h2>
+          <h2 className="mb-2 text-sm font-semibold text-danger">Para hoje ({forToday.length})</h2>
           <div className="grid gap-2 md:grid-cols-2">
             {forToday.map((l) => (
               <LeadRow key={l.id} lead={l} today={today} />
@@ -129,7 +130,7 @@ export default async function LeadsPage({ searchParams }: PageProps<'/leads'>) {
       </nav>
 
       {list.length === 0 ? (
-        <p className="py-10 text-center text-sm text-zinc-500">
+        <p className="py-10 text-center text-sm text-ink-muted">
           Nenhum lead aqui. <Link href="/prospectar" className="underline">Prospectar comércios</Link>
         </p>
       ) : stage ? (
@@ -149,7 +150,7 @@ export default async function LeadsPage({ searchParams }: PageProps<'/leads'>) {
             {STAGES.map((s) => (
               <div key={s} className="min-w-0">
                 <h2 className="mb-2 text-sm font-semibold">
-                  {STAGE_LABEL[s]} <span className="text-zinc-500">{counts[s]}</span>
+                  {STAGE_LABEL[s]} <span className="text-ink-muted">{counts[s]}</span>
                 </h2>
                 <div className="space-y-2">
                   {list

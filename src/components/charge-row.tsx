@@ -55,18 +55,19 @@ export function ChargeRow({
     })
 
   return (
-    <li data-testid="charge-row" className="flex flex-col gap-2 border-b border-zinc-100 py-3 last:border-0 sm:flex-row sm:items-center dark:border-zinc-800">
+    <li data-testid="charge-row" className="@container border-b border-line py-3 last:border-0">
+      <div className="flex flex-col gap-2 @xl:flex-row @xl:items-center">
       <div className="min-w-0 flex-1">
         {showClient && charge.client && (
           <Link href={`/clientes/${charge.client.id}`} className="font-medium hover:underline">
             {charge.client.company}
           </Link>
         )}
-        <p className={showClient ? 'text-sm text-zinc-600 dark:text-zinc-400' : 'font-medium'}>
+        <p className={showClient ? 'text-sm text-ink-muted' : 'font-medium'}>
           {charge.description}
-          {charge.notes && <span className="text-zinc-400"> · {charge.notes}</span>}
+          {charge.notes && <span className="text-ink-muted"> · {charge.notes}</span>}
         </p>
-        <p className="text-xs text-zinc-500">
+        <p className="text-xs text-ink-muted">
           Vence {formatDate(charge.due_date)}
           {charge.paid_at && ` · pago em ${formatDate(charge.paid_at)}`}
         </p>
@@ -103,12 +104,12 @@ export function ChargeRow({
             <MoreVertical className="h-4 w-4" />
           </Button>
           {menuOpen && (
-            <div className="absolute right-0 z-20 mt-1 w-36 rounded-lg border border-zinc-200 bg-white p-1 shadow-lg dark:border-zinc-700 dark:bg-zinc-900">
-              <button className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800" onClick={() => (setMenuOpen(false), setEditOpen(true))}>
+            <div className="absolute right-0 z-20 mt-1 w-36 rounded-lg border border-line bg-surface-raised p-1 shadow-lg">
+              <button className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-sm hover:bg-roki-soft" onClick={() => (setMenuOpen(false), setEditOpen(true))}>
                 <Pencil className="h-4 w-4" /> Editar
               </button>
               <button
-                className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-sm text-red-600 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-sm text-danger hover:bg-roki-soft"
                 onClick={() => {
                   setMenuOpen(false)
                   if (confirm(`Excluir "${charge.description}"?`)) run(() => deleteChargeAction(charge.id))
@@ -119,6 +120,8 @@ export function ChargeRow({
             </div>
           )}
         </div>
+      </div>
+
       </div>
 
       <Dialog open={payOpen} onClose={() => setPayOpen(false)} title="Registrar pagamento">
@@ -160,7 +163,7 @@ export function ChargeRow({
             <Label htmlFor={`notes-${charge.id}`}>Observação</Label>
             <Textarea id={`notes-${charge.id}`} rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} />
           </div>
-          {err && <p className="text-sm text-red-600">{err}</p>}
+          {err && <p className="text-sm text-danger">{err}</p>}
           <Button
             className="w-full"
             disabled={pending}

@@ -59,7 +59,7 @@ export function StageSelect({ id, stage }: { id: string; stage: Stage }) {
             <Label htmlFor="lost-reason">Motivo da perda</Label>
             <Textarea id="lost-reason" rows={3} value={reason} onChange={(e) => setReason(e.target.value)} />
           </div>
-          {err && <p className="text-sm text-red-600">{err}</p>}
+          {err && <p className="text-sm text-danger">{err}</p>}
           <Button onClick={confirmLost} disabled={pending} className="w-full">
             Confirmar
           </Button>
@@ -167,20 +167,20 @@ export function Timeline({ events, createdAt, source }: { events: LeadEvent[]; c
         const Icon = icon[e.type]
         return (
           <li key={e.id} className="flex gap-3">
-            <Icon className="mt-0.5 h-4 w-4 shrink-0 text-zinc-400" />
+            <Icon className="mt-0.5 h-4 w-4 shrink-0 text-ink-muted" />
             <div className="min-w-0">
               <p className="text-sm font-medium">{title[e.type]}</p>
-              {e.body && <p className="text-sm whitespace-pre-wrap text-zinc-600 dark:text-zinc-300">{e.body}</p>}
-              <p className="text-xs text-zinc-400">{dt.format(new Date(e.created_at))}</p>
+              {e.body && <p className="text-sm whitespace-pre-wrap text-ink-muted">{e.body}</p>}
+              <p className="text-xs text-ink-muted">{dt.format(new Date(e.created_at))}</p>
             </div>
           </li>
         )
       })}
       <li className="flex gap-3">
-        <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-zinc-400" />
+        <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-ink-muted" />
         <div>
           <p className="text-sm font-medium">Lead criado {source === 'google' ? 'pela prospecção' : 'manualmente'}</p>
-          <p className="text-xs text-zinc-400">{dt.format(new Date(createdAt))}</p>
+          <p className="text-xs text-ink-muted">{dt.format(new Date(createdAt))}</p>
         </div>
       </li>
     </ol>

@@ -46,7 +46,7 @@ export default async function ClientsPage({ searchParams }: PageProps<'/clientes
             href={s === 'active' ? '/clientes' : '/clientes?status=canceled'}
             className={cn(
               'rounded-full border px-3 py-1 text-sm',
-              view === s ? 'border-zinc-900 bg-zinc-900 text-white dark:border-white dark:bg-white dark:text-zinc-900' : 'border-zinc-300 dark:border-zinc-700',
+              view === s ? 'border-roki bg-roki text-on-roki' : 'border-line',
             )}
           >
             {s === 'active' ? 'Ativos' : 'Cancelados'} <span className="opacity-70">{all.filter((c) => c.status === s).length}</span>
@@ -54,7 +54,7 @@ export default async function ClientsPage({ searchParams }: PageProps<'/clientes
         ))}
       </nav>
       {list.length === 0 ? (
-        <p className="py-10 text-center text-sm text-zinc-500">
+        <p className="py-10 text-center text-sm text-ink-muted">
           {view === 'active' ? 'Nenhum cliente ainda. Feche um lead para começar!' : 'Nenhum cliente cancelado.'}
         </p>
       ) : (
@@ -65,7 +65,7 @@ export default async function ClientsPage({ searchParams }: PageProps<'/clientes
                 <Link href={`/clientes/${c.id}`} className="font-medium hover:underline">
                   {c.company}
                 </Link>
-                <p className="text-xs text-zinc-500">
+                <p className="text-xs text-ink-muted">
                   {[c.contact_name, formatPhoneDigits(c.phone), c.city].filter(Boolean).join(' · ')}
                 </p>
               </div>

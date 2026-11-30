@@ -50,8 +50,8 @@ export default async function ChargesPage({ searchParams }: PageProps<'/cobranca
             href={`/cobrancas?tab=${k}`}
             className={cn(
               'shrink-0 rounded-full border px-3 py-1 text-sm',
-              tab === k ? 'border-zinc-900 bg-zinc-900 text-white dark:border-white dark:bg-white dark:text-zinc-900' : 'border-zinc-300 dark:border-zinc-700',
-              k === 'atrasadas' && groups.atrasadas.length > 0 && tab !== k && 'border-red-300 text-red-700 dark:border-red-800 dark:text-red-300',
+              tab === k ? 'border-roki bg-roki text-on-roki' : 'border-line',
+              k === 'atrasadas' && groups.atrasadas.length > 0 && tab !== k && 'border-danger/40 text-danger',
             )}
           >
             {label} <span className="opacity-70">{groups[k].length}</span>
@@ -59,14 +59,14 @@ export default async function ChargesPage({ searchParams }: PageProps<'/cobranca
         ))}
       </nav>
       <Card>
-        <div className="mb-1 flex items-center justify-between text-sm text-zinc-500">
+        <div className="mb-1 flex items-center justify-between text-sm text-ink-muted">
           <span>{list.length} cobranças</span>
           <span>
-            Total: <strong className="text-zinc-900 dark:text-white">{formatBRL(total)}</strong>
+            Total: <strong className="text-ink">{formatBRL(total)}</strong>
           </span>
         </div>
         {list.length === 0 ? (
-          <p className="py-8 text-center text-sm text-zinc-500">Nada por aqui.</p>
+          <p className="py-8 text-center text-sm text-ink-muted">Nada por aqui.</p>
         ) : (
           <ul>
             {list.map((c) => (

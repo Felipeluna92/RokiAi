@@ -234,13 +234,13 @@ export function ProspectClient({
   return (
     <div className="space-y-4">
       {provider === 'apify' && apifyCost >= apifyAlertUsd && (
-        <div className="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
+        <div className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning-soft p-3 text-sm text-warning">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           Você já gastou ≈ US$ {apifyCost.toFixed(2)} na Apify este mês.
         </div>
       )}
       {provider === 'google' && usage >= alertAt && (
-        <div className="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
+        <div className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning-soft p-3 text-sm text-warning">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           Você já fez {usage} buscas no Google este mês (≈ US$ {(usage * pricePerRequest).toFixed(2)}).
         </div>
@@ -274,7 +274,7 @@ export function ProspectClient({
             {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />} Buscar
           </Button>
         </form>
-        <p className="mt-2 text-xs text-zinc-500">
+        <p className="mt-2 text-xs text-ink-muted">
           {provider === 'apify'
             ? `Fonte: Apify · ≈ US$ ${((Number(max) || 0) * 0.004).toFixed(2)} por esta busca · gasto no mês: US$ ${apifyCost.toFixed(2)}`
             : provider === 'google'
@@ -285,10 +285,10 @@ export function ProspectClient({
 
       {pendingRun && (
         <Card className="flex flex-wrap items-center gap-3">
-          <Loader2 className="h-5 w-5 animate-spin text-zinc-500" />
+          <Loader2 className="h-5 w-5 animate-spin text-ink-muted" />
           <div className="flex-1">
             <p className="font-medium">Buscando na Apify… {elapsed}s</p>
-            <p className="text-xs text-zinc-500">Costuma levar de 30 s a alguns minutos. Pode sair desta tela: a busca continua e volta quando você abrir aqui de novo.</p>
+            <p className="text-xs text-ink-muted">Costuma levar de 30 s a alguns minutos. Pode sair desta tela: a busca continua e volta quando você abrir aqui de novo.</p>
           </div>
           <Button size="sm" variant="ghost" onClick={onCancel}>
             Cancelar busca
@@ -297,7 +297,7 @@ export function ProspectClient({
       )}
 
       {error && (
-        <div role="alert" className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200">
+        <div role="alert" className="rounded-lg border border-danger/30 bg-danger-soft p-3 text-sm text-danger">
           {error}
         </div>
       )}
@@ -305,7 +305,7 @@ export function ProspectClient({
       {data && (
         <>
           <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-            <p className="text-zinc-600 dark:text-zinc-400">
+            <p className="text-ink-muted">
               <strong>{visible.length}</strong> de {data.results.length} em “{data.category} em {data.city}”
               {hidden > 0 && <> · {hidden} ocultos</>}
             </p>
@@ -320,7 +320,7 @@ export function ProspectClient({
           </div>
 
           {selectable.length > 0 && (
-            <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 rounded-lg bg-white/90 p-2 backdrop-blur dark:bg-zinc-900/90">
+            <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 rounded-lg bg-surface-raised/90 p-2 backdrop-blur">
               <label className="flex items-center gap-1.5 text-sm">
                 <input
                   type="checkbox"
@@ -337,7 +337,7 @@ export function ProspectClient({
             </div>
           )}
 
-          {data.results.length === 0 && <p className="py-8 text-center text-zinc-500">Nenhum comércio encontrado para essa busca.</p>}
+          {data.results.length === 0 && <p className="py-8 text-center text-ink-muted">Nenhum comércio encontrado para essa busca.</p>}
 
           <ul className="grid gap-3 md:grid-cols-2">
             {visible.map((r) => {
@@ -364,7 +364,7 @@ export function ProspectClient({
                       )}
                       <div className="min-w-0 flex-1">
                         <h3 className="font-semibold leading-tight">{r.name}</h3>
-                        <p className="truncate text-xs text-zinc-500">{r.address}</p>
+                        <p className="truncate text-xs text-ink-muted">{r.address}</p>
                       </div>
                       <Badge tone={tierTone} title={`Nota ${r.score}/100`}>
                         {tierLabel} · {r.score}
@@ -373,7 +373,7 @@ export function ProspectClient({
                     <div className="flex flex-wrap items-center gap-1.5 text-sm">
                       <span className="inline-flex items-center gap-1">
                         <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                        {r.rating?.toFixed(1) ?? '–'} <span className="text-zinc-500">({r.ratingsCount})</span>
+                        {r.rating?.toFixed(1) ?? '–'} <span className="text-ink-muted">({r.ratingsCount})</span>
                       </span>
                       <Badge tone={siteTone}>{siteLabel}</Badge>
                       {r.phone ? (
@@ -394,7 +394,7 @@ export function ProspectClient({
                         </Button>
                       )}
                       {mark?.leadId && (
-                        <Link href={`/leads/${mark.leadId}`} className="inline-flex h-8 items-center rounded-lg border border-zinc-300 px-3 text-xs font-medium hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-800">
+                        <Link href={`/leads/${mark.leadId}`} className="inline-flex h-8 items-center rounded-lg border border-line px-3 text-xs font-medium hover:bg-roki-soft">
                           Abrir lead
                         </Link>
                       )}
@@ -408,7 +408,7 @@ export function ProspectClient({
                           <Eye className="h-4 w-4" /> Desfazer
                         </Button>
                       )}
-                      <a href={r.mapsUrl} target="_blank" rel="noreferrer" className="inline-flex h-8 items-center gap-1 rounded-lg px-3 text-xs font-medium text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800">
+                      <a href={r.mapsUrl} target="_blank" rel="noreferrer" className="inline-flex h-8 items-center gap-1 rounded-lg px-3 text-xs font-medium text-ink-muted hover:bg-roki-soft">
                         <ExternalLink className="h-3.5 w-3.5" /> Maps
                       </a>
                     </div>

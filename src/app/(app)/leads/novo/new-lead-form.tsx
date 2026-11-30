@@ -38,7 +38,7 @@ export function NewLeadForm() {
         <Textarea id="note" name="note" rows={3} />
       </div>
       {state?.error && (
-        <div role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+        <div role="alert" className="rounded-lg bg-warning-soft p-3 text-sm text-warning">
           {state.error}{' '}
           {state.existing && (
             <Link

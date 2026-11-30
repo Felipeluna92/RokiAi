@@ -23,13 +23,13 @@ export default async function LeadPage({ params }: PageProps<'/leads/[id]'>) {
 
   return (
     <div className="space-y-4">
-      <Link href="/leads" className="inline-flex items-center gap-1 text-sm text-zinc-500 hover:underline">
+      <Link href="/leads" className="inline-flex items-center gap-1 text-sm text-ink-muted hover:underline">
         <ArrowLeft className="h-4 w-4" /> Leads
       </Link>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">{l.name}</h1>
-          <p className="text-sm text-zinc-500">{[l.category, l.city].filter(Boolean).join(' · ')}</p>
+          <h1 className="font-display text-[30px] leading-9 font-normal text-ink sm:text-4xl sm:leading-[42px]">{l.name}</h1>
+          <p className="text-sm text-ink-muted">{[l.category, l.city].filter(Boolean).join(' · ')}</p>
         </div>
         <StageSelect key={l.stage} id={l.id} stage={l.stage} />
       </div>
@@ -40,11 +40,11 @@ export default async function LeadPage({ params }: PageProps<'/leads/[id]'>) {
             <CardTitle>Contato</CardTitle>
             <div data-testid="lead-rating" className="flex flex-wrap items-center gap-2">
               <Stars rating={l.rating} count={l.ratings_count} />
-              {l.potential_score != null && <span className="text-sm text-zinc-500">· {TIER_LABEL[tierOf(l.potential_score)]} ({l.potential_score}/100)</span>}
+              {l.potential_score != null && <span className="text-sm text-ink-muted">· {TIER_LABEL[tierOf(l.potential_score)]} ({l.potential_score}/100)</span>}
             </div>
             <p className="text-lg">{l.phone ? formatPhoneDigits(l.phone) : 'Sem telefone'}</p>
             {l.phone && !l.phone_is_mobile && (
-              <p className="rounded-lg bg-amber-50 p-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+              <p className="rounded-lg bg-warning-soft p-2 text-sm text-warning">
                 Número fixo — pode não ter WhatsApp
               </p>
             )}
@@ -58,21 +58,21 @@ export default async function LeadPage({ params }: PageProps<'/leads/[id]'>) {
                   href={`https://www.google.com/maps/place/?q=place_id:${l.google_place_id}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-zinc-600 underline dark:text-zinc-300"
+                  className="inline-flex items-center gap-1 text-ink-muted underline"
                 >
                   <ExternalLink className="h-3.5 w-3.5" /> Ver no Google
                 </a>
               )}
               {client && (
-                <Link href={`/clientes/${client.id}`} className="text-zinc-600 underline dark:text-zinc-300">
+                <Link href={`/clientes/${client.id}`} className="text-ink-muted underline">
                   Ver cliente
                 </Link>
               )}
-              <Link href={`/sites?lead=${l.id}`} className="text-zinc-600 underline dark:text-zinc-300">
+              <Link href={`/sites?lead=${l.id}`} className="text-ink-muted underline">
                 Gerar site
               </Link>
             </div>
-            {l.lost_reason && <p className="text-sm text-zinc-500">Motivo da perda: {l.lost_reason}</p>}
+            {l.lost_reason && <p className="text-sm text-ink-muted">Motivo da perda: {l.lost_reason}</p>}
           </Card>
           <Card>
             <NextContactForm id={l.id} value={l.next_contact_at} />

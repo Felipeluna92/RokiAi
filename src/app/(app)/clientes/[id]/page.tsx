@@ -28,13 +28,13 @@ export default async function ClientPage({ params }: PageProps<'/clientes/[id]'>
 
   return (
     <div className="space-y-4">
-      <Link href="/clientes" className="inline-flex items-center gap-1 text-sm text-zinc-500 hover:underline">
+      <Link href="/clientes" className="inline-flex items-center gap-1 text-sm text-ink-muted hover:underline">
         <ArrowLeft className="h-4 w-4" /> Clientes
       </Link>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">{c.company}</h1>
-          <p className="text-sm text-zinc-500">{[c.contact_name, formatPhoneDigits(c.phone), c.city].filter(Boolean).join(' · ')}</p>
+          <h1 className="font-display text-[30px] leading-9 font-normal text-ink sm:text-4xl sm:leading-[42px]">{c.company}</h1>
+          <p className="text-sm text-ink-muted">{[c.contact_name, formatPhoneDigits(c.phone), c.city].filter(Boolean).join(' · ')}</p>
           {c.status === 'canceled' && (
             <Badge tone="gray" className="mt-1">
               Cancelado em {formatDate(c.canceled_at!)}
@@ -46,16 +46,16 @@ export default async function ClientPage({ params }: PageProps<'/clientes/[id]'>
 
       <div className="grid gap-3 sm:grid-cols-3">
         <Card>
-          <p className="text-xs text-zinc-500">Mensalidade</p>
+          <p className="text-xs text-ink-muted">Mensalidade</p>
           <p className="text-xl font-semibold tabular-nums">{formatBRL(Number(c.monthly_fee))}</p>
-          {c.due_day && <p className="text-xs text-zinc-500">vence todo dia {c.due_day}</p>}
+          {c.due_day && <p className="text-xs text-ink-muted">vence todo dia {c.due_day}</p>}
         </Card>
         <Card>
-          <p className="text-xs text-zinc-500">Total recebido</p>
+          <p className="text-xs text-ink-muted">Total recebido</p>
           <p className="text-xl font-semibold tabular-nums">{formatBRL(paid)}</p>
         </Card>
         <Card>
-          <p className="text-xs text-zinc-500">Em aberto</p>
+          <p className="text-xs text-ink-muted">Em aberto</p>
           <p className="text-xl font-semibold tabular-nums">{formatBRL(open)}</p>
         </Card>
       </div>
@@ -63,7 +63,7 @@ export default async function ClientPage({ params }: PageProps<'/clientes/[id]'>
       <Card>
         <CardTitle>Cobranças</CardTitle>
         {list.length === 0 ? (
-          <p className="py-6 text-sm text-zinc-500">Nenhuma cobrança.</p>
+          <p className="py-6 text-sm text-ink-muted">Nenhuma cobrança.</p>
         ) : (
           <ul>
             {list.map((ch) => (

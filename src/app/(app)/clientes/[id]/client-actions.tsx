@@ -56,7 +56,7 @@ export function ClientActions({ client, today }: { client: Client; today: string
 
       <Dialog open={reactivateOpen} onClose={() => setReactivateOpen(false)} title="Reativar cliente">
         <div className="space-y-3">
-          <p className="text-sm text-zinc-600 dark:text-zinc-300">Os meses em que o cliente ficou cancelado não serão cobrados.</p>
+          <p className="text-sm text-ink-muted">Os meses em que o cliente ficou cancelado não serão cobrados.</p>
           <div>
             <Label htmlFor="resume-date">Retomar cobrança a partir de</Label>
             <Input id="resume-date" type="date" value={resumeDate} onChange={(e) => setResumeDate(e.target.value)} />
@@ -80,7 +80,7 @@ export function ClientActions({ client, today }: { client: Client; today: string
 
       <Dialog open={cancelOpen} onClose={() => setCancelOpen(false)} title="Cancelar cliente">
         <div className="space-y-3">
-          <p className="text-sm text-zinc-600 dark:text-zinc-300">
+          <p className="text-sm text-ink-muted">
             As mensalidades não pagas com vencimento depois dessa data serão removidas. O histórico fica guardado.
           </p>
           <div>

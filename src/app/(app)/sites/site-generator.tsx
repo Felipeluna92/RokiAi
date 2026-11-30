@@ -101,7 +101,7 @@ export function SiteGenerator({
                 <option key={c} value={c} />
               ))}
             </datalist>
-            <p className="mt-1 text-xs text-zinc-500">Modelo usado: {fam.label}</p>
+            <p className="mt-1 text-xs text-ink-muted">Modelo usado: {fam.label}</p>
           </div>
           <div>
             <Label htmlFor="sg-city">Cidade</Label>
@@ -155,7 +155,7 @@ export function SiteGenerator({
                 return (
                   <label
                     key={d.key}
-                    className={`flex cursor-pointer flex-col gap-2 rounded-lg border p-3 text-sm ${f.direction === d.key ? 'border-zinc-900 ring-1 ring-zinc-900 dark:border-white dark:ring-white' : 'border-zinc-200 dark:border-zinc-700'}`}
+                    className={`flex cursor-pointer flex-col gap-2 rounded-lg border p-3 text-sm ${f.direction === d.key ? 'border-roki ring-1 ring-roki' : 'border-line'}`}
                   >
                     <span className="flex items-center gap-2 font-medium">
                       <input type="radio" name="direction" value={d.key} checked={f.direction === d.key} onChange={() => setF({ ...f, direction: d.key })} />
@@ -163,10 +163,10 @@ export function SiteGenerator({
                     </span>
                     <span className="flex gap-1" aria-hidden>
                       {[pal.bg, pal.text, pal.accent, pal.muted].map((c) => (
-                        <span key={c} className="h-5 w-5 rounded border border-zinc-200 dark:border-zinc-700" style={{ background: c }} />
+                        <span key={c} className="h-5 w-5 rounded border border-line" style={{ background: c }} />
                       ))}
                     </span>
-                    <span className="text-xs text-zinc-500">
+                    <span className="text-xs text-ink-muted">
                       {d.display} + {d.body}
                     </span>
                   </label>
@@ -190,7 +190,7 @@ export function SiteGenerator({
               <Copy className="h-4 w-4" /> Copiar prompt
             </Button>
           </div>
-          <p className="text-sm text-zinc-500">Copie e cole numa conversa com o Claude. Ele devolve o arquivo do site e a lista do que falta confirmar com o cliente.</p>
+          <p className="text-sm text-ink-muted">Copie e cole numa conversa com o Claude. Ele devolve o arquivo do site e a lista do que falta confirmar com o cliente.</p>
           <Textarea id="prompt-out" aria-label="Prompt gerado" readOnly rows={16} value={prompt} className="font-mono text-xs" />
         </Card>
       )}
@@ -198,14 +198,14 @@ export function SiteGenerator({
       <Card data-testid="site-prompt-history">
         <CardTitle className="mb-2">Histórico</CardTitle>
         {history.length === 0 ? (
-          <p className="py-4 text-sm text-zinc-500">Nenhum prompt gerado ainda.</p>
+          <p className="py-4 text-sm text-ink-muted">Nenhum prompt gerado ainda.</p>
         ) : (
-          <ul className="divide-y divide-zinc-100 dark:divide-zinc-800">
+          <ul className="divide-y divide-line">
             {history.map((h) => (
               <li key={h.id} className="flex flex-wrap items-center gap-2 py-2 text-sm">
                 <div className="min-w-0 flex-1">
                   <p className="font-medium">{h.business_name}</p>
-                  <p className="text-xs text-zinc-500">
+                  <p className="text-xs text-ink-muted">
                     {DIRECTIONS.find((d) => d.key === h.direction)?.name ?? h.direction} · {dt.format(new Date(h.created_at))}
                   </p>
                 </div>

@@ -42,7 +42,7 @@ export default async function SettingsPage() {
           <strong>{apifyRuns.length}</strong> {apifyRuns.length === 1 ? 'busca' : 'buscas'} · <strong>{apifyPlaces}</strong> comércios · gasto{' '}
           <strong>US$ {apifyCost.toFixed(2)}</strong>
         </p>
-        <p className="mt-1 text-xs text-zinc-500">
+        <p className="mt-1 text-xs text-ink-muted">
           O Google Maps Scraper cobra a partir de US$ 4 por 1.000 comércios. O plano grátis da Apify dá cerca de US$ 5 por mês. Confira o saldo em
           console.apify.com.
         </p>
@@ -53,7 +53,7 @@ export default async function SettingsPage() {
         <p className="mt-1 text-sm">
           <strong>{requests}</strong> buscas · custo estimado <strong>US$ {(requests * Number(s.google_price_per_request)).toFixed(2)}</strong>
         </p>
-        <p className="mt-1 text-xs text-zinc-500">
+        <p className="mt-1 text-xs text-ink-muted">
           Cada página de 20 resultados conta como 1 busca. O Google dá uma cota gratuita mensal; confira a fatura real no Google Cloud e
           crie um alerta de orçamento por lá.
         </p>
@@ -61,7 +61,7 @@ export default async function SettingsPage() {
 
       <Card>
         <CardTitle className="mb-1">Modelos de mensagem</CardTitle>
-        <p className="mb-3 text-xs text-zinc-500">
+        <p className="mb-3 text-xs text-ink-muted">
           Variáveis: {'{nome_empresa} {cidade} {categoria} {nota} {avaliacoes} {responsavel} {valor} {vencimento} {chave_pix}'}. Na cobrança, {'{nome_empresa}'} é o
           nome do seu negócio e {'{responsavel}'} o contato do cliente.
         </p>
@@ -70,7 +70,7 @@ export default async function SettingsPage() {
 
       <Card>
         <CardTitle className="mb-1">Backup dos dados</CardTitle>
-        <p className="mb-3 text-sm text-zinc-500">Baixe uma cópia de leads, clientes e cobranças. Faça isso de vez em quando.</p>
+        <p className="mb-3 text-sm text-ink-muted">Baixe uma cópia de leads, clientes e cobranças. Faça isso de vez em quando.</p>
         <div className="flex flex-wrap gap-2">
           <a href="/api/export?format=json" className={buttonClass('outline')}>
             <Download className="h-4 w-4" /> Tudo (JSON)

@@ -9,8 +9,9 @@ const compact = (n: number) => (n >= 1000 ? `${(n / 1000).toLocaleString('pt-BR'
 
 // Cores por papel (paleta de referência validada): slot 1 azul, slot 2 laranja.
 // Resolvidas dos tokens CSS (claro/escuro) para valores concretos usados nos atributos SVG.
-const LIGHT = { setup: '#257de0', monthly: '#f47230', grid: '#ececec', axis: '#737373', surface: '#ffffff', hover: 'rgba(0,0,0,0.04)' }
-const DARK = { setup: '#338ced', monthly: '#e76624', grid: '#2a2a2e', axis: '#a1a1aa', surface: '#18181b', hover: 'rgba(255,255,255,0.06)' }
+// azul Roki + laranja (par validado para daltonismo nos dois temas); grade e eixos nos tokens line/ink-muted
+const LIGHT = { setup: '#1e5bc6', monthly: '#f47230', grid: '#dde6f1', axis: '#4e6180', surface: '#ffffff', hover: 'rgba(30,91,198,0.06)' }
+const DARK = { setup: '#338ced', monthly: '#e76624', grid: '#22365a', axis: '#9db1cc', surface: '#101d33', hover: 'rgba(125,174,255,0.08)' }
 const query = '(prefers-color-scheme: dark)'
 function subscribe(cb: () => void) {
   const mq = window.matchMedia(query)
@@ -28,17 +29,17 @@ function Tip({ active, payload, label: l }: { active?: boolean; payload?: Toolti
   if (!active || !payload?.length) return null
   const total = payload.reduce((s, p) => s + Number(p.value ?? 0), 0)
   return (
-    <div className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs shadow-md dark:border-zinc-700 dark:bg-zinc-900">
+    <div className="rounded-lg border border-line bg-surface-raised px-3 py-2 text-xs shadow-md">
       <p className="mb-1 font-medium">{label(String(l))}</p>
       {payload.map((p) => (
         <p key={String(p.dataKey)} className="flex items-center gap-2">
           <span className="inline-block h-2 w-2 rounded-full" style={{ background: p.color }} />
-          <span className="text-zinc-500">{p.name}</span>
+          <span className="text-ink-muted">{p.name}</span>
           <span className="ml-auto pl-3 font-medium tabular-nums">{formatBRL(Number(p.value))}</span>
         </p>
       ))}
       {payload.length > 1 && (
-        <p className="mt-1 flex border-t border-zinc-100 pt-1 font-medium dark:border-zinc-800">
+        <p className="mt-1 flex border-t border-line pt-1 font-medium">
           Total <span className="ml-auto tabular-nums">{formatBRL(total)}</span>
         </p>
       )}
@@ -50,7 +51,7 @@ export function RevenueChart({ data }: { data: { month: string; setup: number; m
   const C = useColors()
   return (
     <div className="viz-root">
-      <div className="mb-2 flex gap-4 text-xs text-zinc-600 dark:text-zinc-400">
+      <div className="mb-2 flex gap-4 text-xs text-ink-muted">
         <span className="flex items-center gap-1.5">
           <span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: C.setup }} /> Implantação
         </span>

@@ -21,7 +21,7 @@ export function SignUpForm() {
         <Input id="confirm" name="confirm" type="password" autoComplete="new-password" minLength={8} required />
       </div>
       {state?.error && (
-        <p className="text-sm text-red-600" role="alert">
+        <p className="text-sm text-danger" role="alert">
           {state.error}
         </p>
       )}

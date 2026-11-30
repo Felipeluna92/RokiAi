@@ -19,9 +19,9 @@ export const metadata = { title: 'Dashboard · RokiAi' }
 function Kpi({ id, label, value, hint, tone, className }: { id: string; label: string; value: string; hint?: string; tone?: 'red'; className?: string }) {
   return (
     <Card data-testid={id} className={cn('p-4', className)}>
-      <p className="text-xs font-medium text-zinc-500">{label}</p>
-      <p className={cn('mt-1 text-2xl font-semibold tracking-tight tabular-nums', tone === 'red' && 'text-red-600 dark:text-red-400')}>{value}</p>
-      {hint && <p className="mt-0.5 text-xs text-zinc-500">{hint}</p>}
+      <p className="text-[11px] leading-4 font-semibold tracking-[0.08em] text-ink-muted uppercase">{label}</p>
+      <p className={cn('mt-2 text-[26px] leading-8 font-medium tracking-[-0.01em] tabular-nums sm:text-[32px] sm:leading-9', tone === 'red' && 'text-danger')}>{value}</p>
+      {hint && <p className="mt-0.5 text-xs text-ink-muted">{hint}</p>}
     </Card>
   )
 }
@@ -76,7 +76,7 @@ export default async function DashboardPage() {
         <Card className="mt-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="font-medium">Nenhum cliente ainda — comece prospectando</p>
-            <p className="text-sm text-zinc-500">Busque comércios sem site na sua cidade e salve os melhores como leads.</p>
+            <p className="text-sm text-ink-muted">Busque comércios sem site na sua cidade e salve os melhores como leads.</p>
           </div>
           <Link href="/prospectar" className={buttonClass()}>
             Prospectar <ArrowRight className="h-4 w-4" />
@@ -85,8 +85,8 @@ export default async function DashboardPage() {
       )}
 
       {overdue.length > 0 && (
-        <Card className="mt-4 border-red-200 dark:border-red-900">
-          <CardTitle className="flex items-center gap-2 text-red-700 dark:text-red-400">
+        <Card className="mt-4 border-danger/30">
+          <CardTitle className="flex items-center gap-2 text-danger">
             <AlertTriangle className="h-4 w-4" /> Cobranças atrasadas
           </CardTitle>
           <ul>
@@ -105,12 +105,12 @@ export default async function DashboardPage() {
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <Card data-testid="revenue-chart">
           <CardTitle>Receita recebida por mês</CardTitle>
-          <p className="mb-3 text-xs text-zinc-500">Últimos 12 meses, pela data do pagamento</p>
+          <p className="mb-3 text-xs text-ink-muted">Últimos 12 meses, pela data do pagamento</p>
           <RevenueChart data={revenue} />
           <details className="mt-2 text-xs">
-            <summary className="cursor-pointer text-zinc-500">Ver tabela</summary>
+            <summary className="cursor-pointer text-ink-muted">Ver tabela</summary>
             <table className="mt-2 w-full tabular-nums">
-              <thead className="text-zinc-500">
+              <thead className="text-ink-muted">
                 <tr>
                   <th className="text-left font-medium">Mês</th>
                   <th className="text-right font-medium">Implantação</th>
@@ -120,7 +120,7 @@ export default async function DashboardPage() {
               </thead>
               <tbody>
                 {revenue.map((r) => (
-                  <tr key={r.month} className="border-t border-zinc-100 dark:border-zinc-800">
+                  <tr key={r.month} className="border-t border-line">
                     <td>{r.month.slice(5)}/{r.month.slice(0, 4)}</td>
                     <td className="text-right">{formatBRL(r.setup)}</td>
                     <td className="text-right">{formatBRL(r.monthly)}</td>
@@ -133,7 +133,7 @@ export default async function DashboardPage() {
         </Card>
         <Card>
           <CardTitle>Evolução do MRR</CardTitle>
-          <p className="mb-3 text-xs text-zinc-500">Mensalidades geradas por mês de competência</p>
+          <p className="mb-3 text-xs text-ink-muted">Mensalidades geradas por mês de competência</p>
           <MrrChart data={mrr} />
         </Card>
       </div>
@@ -141,8 +141,8 @@ export default async function DashboardPage() {
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <Card>
           <CardTitle>Funil de vendas</CardTitle>
-          <p className="mb-3 text-xs text-zinc-500">
-            Conversão: <strong className="text-zinc-900 dark:text-white">{Math.round(funnel.conversion * 100)}%</strong> dos leads contatados viraram clientes
+          <p className="mb-3 text-xs text-ink-muted">
+            Conversão: <strong className="text-ink">{Math.round(funnel.conversion * 100)}%</strong> dos leads contatados viraram clientes
           </p>
           <ul className="space-y-2">
             {STAGES.map((s) => {
@@ -153,7 +153,7 @@ export default async function DashboardPage() {
                   <Link href={`/leads?stage=${s}`} className="hover:underline">
                     {STAGE_LABEL[s]}
                   </Link>
-                  <div className="h-2 rounded-full bg-zinc-100 dark:bg-zinc-800">
+                  <div className="h-2 rounded-full bg-line/60">
                     <div className="h-2 rounded-full" style={{ width: `${(n / max) * 100}%`, background: 'var(--series-1)' }} />
                   </div>
                   <span className="text-right tabular-nums">{n}</span>
@@ -165,7 +165,7 @@ export default async function DashboardPage() {
         <Card>
           <CardTitle>Próximos 7 dias</CardTitle>
           {upcoming.length === 0 ? (
-            <p className="py-6 text-sm text-zinc-500">Nenhum vencimento nos próximos 7 dias.</p>
+            <p className="py-6 text-sm text-ink-muted">Nenhum vencimento nos próximos 7 dias.</p>
           ) : (
             <ul>
               {upcoming.map((c) => (
