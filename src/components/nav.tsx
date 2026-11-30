@@ -2,7 +2,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState } from 'react'
-import { LayoutDashboard, Search, Users, Receipt, Briefcase, Settings, MoreHorizontal, LogOut } from 'lucide-react'
+import { LayoutDashboard, Search, Users, Receipt, Briefcase, Settings, MoreHorizontal, LogOut, Sparkles } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { signOut } from '@/app/login/actions'
 
@@ -14,6 +14,7 @@ const MAIN = [
 ]
 const MORE = [
   { href: '/clientes', label: 'Clientes', icon: Briefcase },
+  { href: '/sites', label: 'Gerador de sites', icon: Sparkles },
   { href: '/configuracoes', label: 'Configurações', icon: Settings },
 ]
 
@@ -26,7 +27,7 @@ export function SideNav() {
   return (
     <nav aria-label="Menu lateral" className="sticky top-0 hidden h-dvh w-56 shrink-0 flex-col gap-1 border-r border-zinc-200 bg-white p-3 md:flex dark:border-zinc-800 dark:bg-zinc-900">
       <div className="mb-4 px-3 pt-2 text-xl font-bold">RokiAi</div>
-      {[...MAIN.slice(0, 3), MORE[0], MAIN[3], MORE[1]].map(({ href, label, icon: Icon }) => (
+      {[...MAIN.slice(0, 3), MORE[0], MAIN[3], MORE[1], MORE[2]].map(({ href, label, icon: Icon }) => (
         <Link
           key={href}
           href={href}

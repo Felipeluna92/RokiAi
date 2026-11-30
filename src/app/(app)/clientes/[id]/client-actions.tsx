@@ -2,8 +2,9 @@
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
-import { Pencil, RotateCcw, XCircle } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import Link from 'next/link'
+import { Pencil, RotateCcw, Sparkles, XCircle } from 'lucide-react'
+import { Button, buttonClass } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Input, Label } from '@/components/ui/input'
 import { ClientForm } from '@/components/client-form'
@@ -24,6 +25,9 @@ export function ClientActions({ client, today }: { client: Client; today: string
       <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
         <Pencil className="h-4 w-4" /> Editar
       </Button>
+      <Link href={`/sites?client=${client.id}`} className={buttonClass('outline', 'sm')}>
+        <Sparkles className="h-4 w-4" /> Gerar site
+      </Link>
       {client.status === 'active' ? (
         <Button variant="ghost" size="sm" onClick={() => setCancelOpen(true)}>
           <XCircle className="h-4 w-4" /> Cancelar cliente

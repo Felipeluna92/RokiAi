@@ -1,25 +1,25 @@
-(node:1467) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(node:1106) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
 (Use `node --trace-warnings ...` to show where the warning was created)
 
 > rokiai@0.1.0 dev
 > next dev
 
-(node:1480) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(node:1119) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:1491) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(node:1130) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
 (Use `node --trace-warnings ...` to show where the warning was created)
 ▲ Next.js 16.4.6 (Turbopack)
 - Local:         http://localhost:3000
 - Network:       http://192.0.2.2:3000
 - Environments: .env.local
-✓ Ready in 285ms
-✓ Running next.config.ts took 39ms
+✓ Ready in 297ms
+✓ Running next.config.ts took 30ms
 
-(node:1595) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(node:1230) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
 (Use `node --trace-warnings ...` to show where the warning was created)
- GET /login 200 in 833ms (next.js: 530ms, proxy.ts: 101ms, application-code: 202ms)
- GET / 200 in 1559ms (next.js: 73ms, proxy.ts: 71ms, application-code: 1415ms)
- POST /login 200 in 2.2s (next.js: 3ms, proxy.ts: 9ms, application-code: 2.2s)
-  └─ ƒ signIn(undefined, {}) in 567ms src/app/login/actions.ts
- GET /leads 200 in 680ms (next.js: 33ms, proxy.ts: 6ms, application-code: 642ms)
+ GET /login 200 in 864ms (next.js: 583ms, proxy.ts: 99ms, application-code: 182ms)
+ GET / 200 in 2.1s (next.js: 93ms, proxy.ts: 70ms, application-code: 1894ms)
+ POST /login 200 in 3.1s (next.js: 6ms, proxy.ts: 8ms, application-code: 3.0s)
+  └─ ƒ signIn(undefined, {}) in 928ms src/app/login/actions.ts
+ GET /sites 200 in 1748ms (next.js: 570ms, proxy.ts: 7ms, application-code: 1170ms)
 [?25h

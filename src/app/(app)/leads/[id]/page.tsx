@@ -68,6 +68,9 @@ export default async function LeadPage({ params }: PageProps<'/leads/[id]'>) {
                   Ver cliente
                 </Link>
               )}
+              <Link href={`/sites?lead=${l.id}`} className="text-zinc-600 underline dark:text-zinc-300">
+                Gerar site
+              </Link>
             </div>
             {l.lost_reason && <p className="text-sm text-zinc-500">Motivo da perda: {l.lost_reason}</p>}
           </Card>
